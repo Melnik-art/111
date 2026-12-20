@@ -1,0 +1,64 @@
+rules_version = '2';
+
+// Правила Firestore для «Полый Рыцарь: Эхо Бездны».
+// Подключение: firebase deploy --only firestore:rules
+// (или вставьте этот текст в консоли Firebase → Firestore Database → Rules).
+//
+// Модель данных:
+//   saves/{uid}         — облачное сохранение игрока (только владелец uid)
+//   leaderboard/{autoId} — записи Зала Эха (создаёт только автор, менять/удалять нельзя)
+
+service cloud.firestore {
+  match /databases/{database}/documents {
+
+    function signedIn() {
+      return request.auth != null;
+    }
+
+    function validBoard(b) {
+      return b in ['solo_1', 'solo_2', 'solo_3', 'coop_1', 'coop_2', 'coop_3'];
+    }
+
+    function validGrade(g) {
+      return g in ['S', 'A', 'B', 'C'];
+    }
+
+    function validEntry(d) {
+      return d.keys().hasAll(['board', 'level', 'mode', 'name', 'score', 'time', 'kills', 'deaths', 'shards', 'totalShards', 'grade', 'uid', 'createdAt'])
+        && d.keys().hasOnly(['board', 'level', 'mode', 'name', 'score', 'time', 'kills', 'deaths', 'shards', 'totalShards', 'grade', 'uid', 'createdAt'])
+        && validBoard(d.board)
+        && d.level is int && d.level >= 1 && d.level <= 3
+        && d.mode in ['solo', 'coop']
+        && d.name is string && d.name.size() >= 1 && d.name.size() <= 16
+        && d.score is int && d.score >= 0 && d.score <= 1000000
+        && d.time is number && d.time >= 0 && d.time <= 100000
+        && d.kills is int && d.kills >= 0 && d.kills <= 100000
+        && d.deaths is int && d.deaths >= 0 && d.deaths <= 100000
+        && d.shards is int && d.shards >= 0 && d.shards <= 100
+        && d.totalShards is int && d.totalShards >= 0 && d.totalShards <= 100
+        && validGrade(d.grade)
+        && d.uid == request.auth.uid
+        && d.createdAt == request.time;
+    }
+
+    // Облачные сохранения: читать и писать может только сам игрок.
+    match /saves/{userId} {
+      allow read: if signedIn() && request.auth.uid == userId;
+      allow create, update: if signedIn()
+        && request.auth.uid == userId
+        && request.resource.data.keys().hasOnly(['payload', 'updatedAt'])
+        && request.resource.data.payload is string
+        && request.resource.data.payload.size() <= 900000
+        && request.resource.data.updatedAt == request.time;
+      allow delete: if false;
+    }
+
+    // Зал Эха: все авторизованные читают, запись создаётся один раз и не редактируется.
+    // Автор записи — текущий анонимный пользователь; время ставит сервер.
+    match /leaderboard/{entryId} {
+      allow read: if signedIn();
+      allow create: if signedIn() && validEntry(request.resource.data);
+      allow update, delete: if false;
+    }
+  }
+}
