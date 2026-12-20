@@ -1,16 +1,16 @@
 /* ============================================================
-   FIREBASE CONFIG — заполните своими данными, чтобы включить облако.
-   Инструкция: README.md → раздел «Подключение Firebase».
-   Пока здесь стоят заглушки, игра работает в локальном режиме
-   (прогресс и рекорды хранятся в localStorage браузера).
-   Эти ключи не являются секретом: доступ ограничивают правила
+   FIREBASE CONFIG — проект echo-abyss-5acf8 (Firebase / Firestore).
+   Здесь настоящие публичные ключи веб-приложения Firebase.
+   Они не являются секретом: доступ ограничивают правила
    безопасности из firestore.rules.
+   Чтобы переключить игру на другой проект — замените значения
+   на конфиг своего веб-приложения из консоли Firebase.
    ============================================================ */
 window.FIREBASE_CONFIG = {
-  apiKey: "YOUR_API_KEY",
-  authDomain: "YOUR_PROJECT.firebaseapp.com",
-  projectId: "YOUR_PROJECT_ID",
-  storageBucket: "YOUR_PROJECT.appspot.com",
-  messagingSenderId: "YOUR_SENDER_ID",
-  appId: "YOUR_APP_ID"
+  apiKey: "AIzaSyC2wyy9XqKCvz_Ea0lTpDNV0qkA5XoudYs",
+  authDomain: "echo-abyss-5acf8.firebaseapp.com",
+  projectId: "echo-abyss-5acf8",
+  storageBucket: "echo-abyss-5acf8.firebasestorage.app",
+  messagingSenderId: "60919840126",
+  appId: "1:60919840126:web:e707ae9b6f4c8bec21472f"
 };
