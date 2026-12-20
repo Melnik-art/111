@@ -111,13 +111,24 @@ git push -u origin main
   - `leaderboard/{autoId}` — записи `{ board, level, mode, name, score, time, kills, deaths, shards, totalShards, grade, uid, createdAt }`, где `board` — одна из `solo_1`, `solo_2`, `solo_3`, `coop_1`, `coop_2`, `coop_3`.
 - При старте локальное сохранение объединяется с облачным (берётся лучший прогресс и лучшие результаты), затем синхронизируется обратно. Если облако недоступно, интерфейс переключается на локальный резерв без потери прогресса.
 
-### Пошаговая настройка (один раз)
+### Текущее состояние облака
 
-1. Создайте проект в [консоли Firebase](https://console.firebase.google.com/) (например, `echo-abyss`).
+Облако уже подключено и работает на GitHub Pages:
+
+- проект Firebase — **`echo-abyss-5acf8`** («Echo Abyss», регион Firestore `eur3`);
+- анонимный вход **включён**, домены `melnik-art.github.io` и `localhost` — в списке разрешённых;
+- правила безопасности из `firestore.rules` **опубликованы** (`firebase deploy --only firestore:rules`);
+- веб-приложение «Echo Abyss Web» создано, его конфигурация записана в [`firebase-config.js`](firebase-config.js) (и в копию на рабочем столе).
+
+При открытии сайта по `https://melnik-art.github.io/111/` статус в меню — «Облако Firebase активно». При открытии `index.html` как `file://` (двойным щелчком) Firebase недоступен, поэтому игра автоматически работает в локальном режиме.
+
+### Как переподключить или настроить свой проект (при необходимости)
+
+1. Создайте проект в [консоли Firebase](https://console.firebase.google.com/).
 2. **Authentication → Sign-in method → Anonymous → Enable**.
 3. **Firestore Database → Create database** (Production mode).
 4. **Project settings → Your apps → Web app (`</>`)** — зарегистрируйте приложение и скопируйте объект конфигурации.
-5. Вставьте свои значения в [`firebase-config.js`](firebase-config.js) вместо заглушек `YOUR_...`:
+5. Вставьте свои значения в [`firebase-config.js`](firebase-config.js) вместо текущих:
 
    ```js
    window.FIREBASE_CONFIG = {
@@ -133,7 +144,7 @@ git push -u origin main
    Эти ключи не являются секретом — доступ ограничивают правила безопасности.
 6. **Authentication → Settings → Authorized domains → Add domain** — добавьте домен GitHub Pages: `melnik-art.github.io` (и `localhost`, если проверяете через `python -m http.server`). Без этого анонимный вход вернёт `auth/unauthorized-domain`, и игра останется в локальном режиме.
 7. Опубликуйте правила безопасности из [`firestore.rules`](firestore.rules):
-   - через Firebase CLI: скопируйте `.firebaserc.example` в `.firebaserc`, замените `ВАШ_PROJECT_ID`, затем `firebase deploy --only firestore:rules`;
+   - через Firebase CLI: поправьте `.firebaserc` под свой project id, затем `firebase deploy --only firestore:rules`;
    - или вручную: **Firestore Database → Rules →** вставьте содержимое `firestore.rules` → **Publish**.
 
 ### Правила безопасности (кратко)
@@ -154,9 +165,10 @@ git push -u origin main
 
 ```
 index.html            — вся игра одним файлом (открывается офлайн, кроме шрифтов Google Fonts и Firebase при подключении)
-firebase-config.js    — конфигурация Firebase (заглушки → локальный режим)
+firebase-config.js    — конфигурация Firebase (проект echo-abyss-5acf8; пустые значения → локальный режим)
 firestore.rules       — правила безопасности Firestore
 firebase.json         — конфиг для firebase deploy --only firestore:rules
+.firebaserc           — привязка к проекту echo-abyss-5acf8
 .firebaserc.example   — шаблон привязки к проекту Firebase
 .nojekyll             — отключает Jekyll на GitHub Pages
 README.md             — этот файл
